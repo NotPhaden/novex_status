@@ -1,1 +1,4 @@
-node_modules/\n.env\n.status-cache.json\nstatus-cache.json\n.novex-browser-profile/\n.DS_Store\n
+node_modules/
+.env
+.vercel/
+.DS_Store

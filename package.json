@@ -1,16 +1,9 @@
 {
   "name": "novex-status-proxy",
-  "version": "1.3.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "NOVEX product status monitor",
-  "scripts": {
-    "start": "node server.js",
-    "install-browser": "playwright install chromium"
-  },
+  "description": "NOVEX status dashboard for Vercel serverless",
   "engines": {
-    "node": ">=18"
-  },
-  "dependencies": {
-    "playwright": "^1.58.0"
+    "node": ">=20"
   }
 }
