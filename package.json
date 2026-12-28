@@ -1,8 +1,7 @@
 {
-  "name": "novex-status-proxy",
-  "version": "2.0.0",
+  "name": "novex-status-vercel",
+  "version": "2.1.0",
   "private": true,
-  "description": "NOVEX status dashboard for Vercel serverless",
   "engines": {
     "node": ">=20"
   }

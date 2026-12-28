@@ -16,6 +16,10 @@
       "dest": "/api/status.js"
     },
     {
+      "src": "/api/push",
+      "dest": "/api/push.js"
+    },
+    {
       "src": "/health",
       "dest": "/api/health.js"
     },
