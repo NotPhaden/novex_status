@@ -1,44 +1,48 @@
-# NOVEX Status — Vercel + Windows Worker
+# NOVEX Status Proxy 1.3.0
 
-Architecture: Vercel serves the dashboard/API; a Windows worker opens the public Klar status page in a visible Chromium browser and pushes parsed status values to Vercel. Upstash Redis stores the last successful snapshot so it survives function restarts and the PC being offline.
+NOVEX-branded status dashboard for Rob Run and Novex Spoofer.
 
-## 1. Deploy dashboard/API to Vercel
-Push the contents of this folder to GitHub and import the repository into Vercel.
+## Local setup (Windows PowerShell 5.1)
 
-Create a free Upstash Redis database (Vercel Marketplace → Upstash) and connect it to this Vercel project. Ensure these environment variables exist:
-- `UPSTASH_REDIS_REST_URL`
-- `UPSTASH_REDIS_REST_TOKEN`
+Requirements: Node.js 18+.
 
-Add `NOVEX_PUSH_SECRET` with a long random secret. Use the same exact value in `worker/.env`. Redeploy after adding variables.
-
-## 2. Configure Windows worker
-Open PowerShell in the deployed repository's `worker` folder:
-```powershell
-Copy-Item .env.example .env
-notepad .env
-```
-Set:
-- `NOVEX_VERCEL_URL` to your deployed Vercel domain, e.g. `https://your-project.vercel.app`
-- `NOVEX_PUSH_SECRET` to the exact same secret as Vercel
-- Keep the default source URLs initially.
-
-Then:
 ```powershell
 npm install
 npx playwright install chromium
+$env:NOVEX_SOURCE_URL = Read-Host "Enter the status page URL"
 npm start
 ```
-A visible Chromium window opens. If the source presents a human verification page, complete it manually in that window. Keep the worker terminal and Chromium window open.
 
-## 3. Test
-Open:
-- `https://YOUR-PROJECT.vercel.app/health`
-- `https://YOUR-PROJECT.vercel.app/api/status`
+Open `http://localhost:3000`.
 
-After the first successful worker sync, the dashboard should show the two statuses and a recent timestamp.
+The source URL is configured through the `NOVEX_SOURCE_URL` environment variable and is not embedded in the public dashboard or API response. Keep any real `.env` or deployment secrets out of Git.
 
-## Notes
-- If the PC is off or the worker is stopped, the dashboard keeps the last snapshot for up to 10 days and marks it stale after 90 seconds.
-- Do not publish `worker/.env`; it contains the push secret. `.gitignore` excludes it.
-- Vercel cannot run a persistent visible browser. The browser worker must run on a machine that stays online for continuous updates.
-- The worker tries `https://status.klar.gg/` first and `https://klar.gg/status/` as fallback. It only reads and displays product status text; it does not interact with or modify the products.
+The local app uses a persistent, visible Chromium browser profile so a user can complete any interactive verification in that browser. Do not close the browser while NOVEX is running.
+
+## GitHub
+
+Create a repository, preferably private if you do not want to publish implementation details. Then:
+
+```powershell
+git init
+git add .
+git commit -m "NOVEX status dashboard"
+git branch -M main
+git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPOSITORY.git
+git push -u origin main
+```
+
+## Hosting note: Vercel
+
+This exact runtime is designed for a persistent local Windows process. It launches a visible Chromium window, stores a persistent browser profile on disk, and runs a long-lived 30-second polling loop. Vercel Functions are serverless and do not provide that persistent visible browser/profile model. Deploying this unchanged to Vercel will not keep the sync working.
+
+Before deploying to Vercel, the sync worker must be moved to an always-on host or redesigned around a supported remote browser/data source. Do not deploy the current `server.js` as a Vercel Function and assume the sync will work.
+
+## Privacy and branding
+
+The public dashboard uses NOVEX product names and does not display the upstream source. The upstream URL remains a runtime configuration value. The dashboard does not claim that NOVEX operates or owns the upstream status service.
+
+
+## Important deployment limitation
+
+This project starts a persistent Playwright Chromium browser (`headless: false`) and keeps a 30-second polling loop alive. It is intended for an always-on Windows/Node.js process, not a static-only deployment or a standard Vercel serverless function. If the public dashboard is hosted on Vercel, the scraping worker must run separately on an always-on host and the dashboard must fetch that worker's API. The patch in this release fixes status-row parsing, but it does not turn Vercel Functions into a persistent browser host.

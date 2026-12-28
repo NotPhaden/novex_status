@@ -1,7 +1,0 @@
-node_modules/
-.env
-.vercel/
-worker/node_modules/
-worker/.env
-worker/.browser-profile/
-.DS_Store
