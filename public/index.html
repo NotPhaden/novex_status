@@ -22,11 +22,43 @@
 <article class="card"><div class="label">PRODUCT 02</div><div class="name">Novex Spoofer</div><div id="spoofer" class="status unknown"><i class="dot"></i><span>Loading…</span></div><div class="details">Live status</div></article>
 </section>
 <section class="bar"><span><strong id="connection">Connecting to NOVEX proxy…</strong><br><span id="checked">Waiting for first check</span></span><button class="refresh" id="refresh">↻ Refresh now</button></section>
-<p class="notice" id="notice">NOVEX refreshes product status every 30 seconds.</p>
+<p class="notice" id="notice">Statusurile sunt preluate direct din sursa publică. Verificare automată la fiecare 30 de secunde.</p>
 <footer>INDEPENDENT STATUS VIEW · <b>NOVEX PROJECTS</b></footer></main>
 <script>
 const $=id=>document.getElementById(id);
-function paint(id,value){const el=$(id),s=(value||"Unknown").toLowerCase();let cls="unknown";if(s==="undetected")cls="ok";else if(s==="updating"||s==="maintenance")cls="warn";else if(s==="detected"||s==="down")cls="bad";else if(s==="not listed")cls="unknown";el.className="status "+cls;el.replaceChildren();const dot=document.createElement("i");dot.className="dot";const label=document.createElement("span");label.textContent=value||"Unknown";el.append(dot,label)}
-async function load(){const b=$("refresh");b.disabled=true;$("connection").textContent="Checking NOVEX proxy…";try{const r=await fetch("/api/status",{cache:"no-store"});const data=await r.json();if(!r.ok)throw new Error(data.error||"API error");paint("rob",data.products.robRun.status);paint("spoofer",data.products.novexSpoofer?.status || "Not listed");$("connection").textContent=data.stale?"⚠ Showing last successful sync":"● NOVEX proxy connected";$("connection").style.color=data.stale?"var(--amber)":"var(--green)";$("checked").textContent="Last successful source check: "+new Date(data.fetchedAt).toLocaleString();$("notice").className=data.stale?"notice error":"notice";$("notice").textContent=data.stale?"The latest refresh failed. Displayed values are cached from the last successful check.":"Automatic server-side refresh every 30 seconds."}catch(e){$("connection").textContent="NOVEX proxy unavailable";$("connection").style.color="var(--amber)";$("notice").className="notice error";$("notice").textContent=e.message+" — make sure the Node.js server is running."}finally{b.disabled=false}}
-$("refresh").addEventListener("click",load);load();setInterval(load,15000);
+function paint(id,value){
+  const el=$(id),s=(value||"Unknown").toLowerCase();
+  let cls="unknown";
+  if(s==="undetected")cls="ok";
+  else if(s==="updating"||s==="maintenance")cls="warn";
+  else if(s==="detected"||s==="down")cls="bad";
+  el.className="status "+cls;el.replaceChildren();
+  const dot=document.createElement("i");dot.className="dot";
+  const label=document.createElement("span");label.textContent=value||"Unknown";
+  el.append(dot,label);
+}
+async function load(){
+  const b=$("refresh");b.disabled=true;
+  $("connection").textContent="Checking live source…";
+  try{
+    const r=await fetch("/api/status",{cache:"no-store"});
+    const data=await r.json();
+    if(!r.ok)throw new Error(data.error||"Status source is temporarily unavailable.");
+    paint("rob",data.products.robRun.status);
+    paint("spoofer",data.products.novexSpoofer.status);
+    $("connection").textContent="● Online · source connected";
+    $("connection").style.color="var(--green)";
+    $("checked").textContent="Last source check: "+new Date(data.fetchedAt).toLocaleString();
+    $("notice").className="notice";
+    $("notice").textContent="Automatic online checks every 30 seconds. Source: klar.gg/status.";
+  }catch(e){
+    $("connection").textContent="⚠ Live source unavailable";
+    $("connection").style.color="var(--amber)";
+    $("notice").className="notice error";
+    $("notice").textContent=e.message+" Statusurile nu pot fi confirmate momentan; încearcă din nou mai târziu.";
+  }finally{b.disabled=false;}
+}
+$("refresh").addEventListener("click",load);
+load();
+setInterval(load,30000);
 </script></body></html>
